@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0d0d0d" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="BB" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <link rel="stylesheet" href="styles.css" />
+    <title>BB</title>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar surface">
+        <div>
+          <p class="eyebrow">PERSONAL BUDGET</p>
+          <h1>BB</h1>
+        </div>
+        <button id="exportBtn" class="ghost-btn" type="button">JSON出力</button>
+      </header>
+
+      <main class="page">
+        <section class="surface month-panel">
+          <div class="month-nav">
+            <button id="prevMonthBtn" class="icon-btn" type="button" aria-label="前の月">◀</button>
+            <div class="month-center">
+              <p class="label">対象月</p>
+              <h2 id="currentMonthLabel">2026年3月</h2>
+            </div>
+            <button id="nextMonthBtn" class="icon-btn" type="button" aria-label="次の月">▶</button>
+          </div>
+          <p class="hint">固定費は次の月へ自動反映。収入項目名も翌月に引き継がれます。</p>
+        </section>
+
+        <section class="summary-grid">
+          <article class="summary-card income-card">
+            <p>収入合計</p>
+            <h3 id="incomeTotal">¥0</h3>
+          </article>
+          <article class="summary-card expense-card">
+            <p>支出合計</p>
+            <h3 id="expenseTotal">¥0</h3>
+          </article>
+          <article class="summary-card balance-card">
+            <p>残高 / 貯金</p>
+            <h3 id="savingsTotal">¥0</h3>
+          </article>
+          <article class="summary-card neutral-card">
+            <p>貯金目標</p>
+            <h3 id="goalAmount">¥30,000</h3>
+          </article>
+        </section>
+
+        <section class="surface kpi-strip">
+          <div>
+            <span class="kpi-label">固定費</span>
+            <strong id="fixedExpenseTotal">¥0</strong>
+          </div>
+          <div>
+            <span class="kpi-label">変動費</span>
+            <strong id="variableExpenseTotal">¥0</strong>
+          </div>
+          <div>
+            <span class="kpi-label">貯金率</span>
+            <strong id="savingsRate">0%</strong>
+          </div>
+        </section>
+
+        <section class="surface section-card">
+          <div class="section-head">
+            <div>
+              <p class="label">グラフ</p>
+              <h2>横にスワイプして確認</h2>
+            </div>
+          </div>
+          <div id="chartCarousel" class="chart-carousel">
+            <article class="chart-slide">
+              <div class="chart-card">
+                <div class="chart-head">
+                  <h3>固定費 / 変動費の割合</h3>
+                  <p>今月の支出バランス</p>
+                </div>
+                <div class="pie-wrap">
+                  <div id="expenseMixChart" class="pie-chart" aria-label="固定費と変動費の割合グラフ"></div>
+                  <div class="legend-grid">
+                    <div class="legend-item"><span class="legend-dot fixed"></span><span>固定費</span><strong id="fixedLegend">0%</strong></div>
+                    <div class="legend-item"><span class="legend-dot variable"></span><span>変動費</span><strong id="variableLegend">0%</strong></div>
+                  </div>
+                </div>
+              </div>
+            </article>
+            <article class="chart-slide">
+              <div class="chart-card">
+                <div class="chart-head">
+                  <h3>月ごとの支出推移</h3>
+                  <p>過去6か月</p>
+                </div>
+                <div id="expenseTrendChart" class="bars-chart"></div>
+              </div>
+            </article>
+            <article class="chart-slide">
+              <div class="chart-card">
+                <div class="chart-head">
+                  <h3>月ごとの貯金率</h3>
+                  <p>目標達成率</p>
+                </div>
+                <div id="savingsRateChart" class="bars-chart"></div>
+              </div>
+            </article>
+          </div>
+          <div class="carousel-dots" aria-hidden="true">
+            <span class="dot-indicator active"></span>
+            <span class="dot-indicator"></span>
+            <span class="dot-indicator"></span>
+          </div>
+        </section>
+
+        <section class="surface section-card">
+          <div class="section-head with-action">
+            <div>
+              <p class="label">入力</p>
+              <h2>収入</h2>
+            </div>
+            <button id="addIncomeBtn" class="primary-btn" type="button">＋ 収入を追加</button>
+          </div>
+          <div id="incomeList" class="entry-list"></div>
+        </section>
+
+        <section class="surface section-card">
+          <div class="section-head with-action">
+            <div>
+              <p class="label">入力</p>
+              <h2>支出</h2>
+            </div>
+            <button id="addExpenseBtn" class="primary-btn" type="button">＋ 支出を追加</button>
+          </div>
+          <div id="expenseList" class="entry-list"></div>
+        </section>
+
+        <section class="surface section-card">
+          <div class="section-head">
+            <div>
+              <p class="label">設定</p>
+              <h2>目標とデータ</h2>
+            </div>
+          </div>
+          <div class="settings-grid">
+            <label class="field-card">
+              <span>毎月の貯金目標</span>
+              <input id="monthlyGoalInput" type="number" inputmode="numeric" min="0" step="1000" placeholder="30000" />
+            </label>
+            <label class="field-card">
+              <span>メモ</span>
+              <textarea id="monthlyNoteInput" rows="3" placeholder="今月のメモ"></textarea>
+            </label>
+          </div>
+          <div class="settings-actions">
+            <button id="resetMonthBtn" class="ghost-btn danger" type="button">今月の入力をリセット</button>
+            <button id="importBtn" class="ghost-btn" type="button">JSON読込</button>
+            <input id="importFileInput" type="file" accept="application/json" hidden />
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="entryModal" class="modal hidden" aria-hidden="true">
+      <div class="modal-backdrop"></div>
+      <div class="modal-sheet surface" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="section-head with-action modal-head">
+          <div>
+            <p class="label">新規追加</p>
+            <h2 id="modalTitle">収入を追加</h2>
+          </div>
+          <button id="closeModalBtn" class="ghost-btn" type="button">閉じる</button>
+        </div>
+        <div class="modal-body">
+          <label class="field-card">
+            <span>項目名</span>
+            <input id="modalNameInput" type="text" maxlength="30" placeholder="例：給料 / 家賃" />
+          </label>
+          <label class="field-card">
+            <span>金額</span>
+            <input id="modalAmountInput" type="number" inputmode="numeric" min="0" step="1" placeholder="0" />
+          </label>
+          <label id="modalFixedWrap" class="toggle-pill hidden">
+            <input id="modalFixedInput" type="checkbox" />
+            <span>固定費として次月へ引き継ぐ</span>
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button id="saveModalBtn" class="primary-btn" type="button">完了</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

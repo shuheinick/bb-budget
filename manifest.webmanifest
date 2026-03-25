@@ -1,0 +1,22 @@
+{
+  "name": "PERSONAL BUDGET",
+  "short_name": "BB",
+  "description": "毎月の収入・支出・貯金をシンプルに管理する家計簿PWA",
+  "start_url": "./index.html?v=3",
+  "display": "standalone",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "lang": "ja",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
